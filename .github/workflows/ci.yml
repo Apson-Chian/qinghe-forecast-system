@@ -36,11 +36,11 @@ jobs:
       - name: 安装依赖
         run: pip install -r requirements-lock.txt
       - name: 构建并启动服务
-        run: docker compose up --build --wait --wait-timeout 180
+        run: docker compose up --build --wait --wait-timeout 180 2>&1 | tee compose.log
       - name: 检查容器预报流程
         run: python scripts/golden_check.py --url http://127.0.0.1:8000 --output evidence/compose-acceptance.json
       - name: 收集容器日志
-        run: docker compose logs > compose.log
+        run: docker compose logs --no-color >> compose.log 2>&1
         if: always()
       - name: 停止测试服务
         run: docker compose down -v
@@ -48,4 +48,8 @@ jobs:
       - name: 保存容器验收结果
         uses: actions/upload-artifact@v4
         if: always()
-        with: {name: compose-evidence, path: 'evidence/compose-acceptance.json'}
+        with:
+          name: compose-evidence
+          path: |
+            evidence/compose-acceptance.json
+            compose.log
