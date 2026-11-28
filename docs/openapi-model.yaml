@@ -1,0 +1,301 @@
+openapi: 3.1.0
+info:
+  title: 青河洪水预报·模型服务
+  version: xaj-3source-1.1.0
+paths:
+  /health:
+    get:
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/simulate:
+    post:
+      summary: Simulate Route
+      operationId: simulate_route_v1_simulate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulateRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulateResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    Params:
+      properties:
+        K:
+          type: number
+          exclusiveMinimum: 0.0
+          title: K
+        WUM:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Wum
+        WLM:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Wlm
+        WDM:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Wdm
+        C:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: C
+        B:
+          type: number
+          exclusiveMinimum: 0.0
+          title: B
+        IM:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Im
+        SM:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Sm
+        EX:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Ex
+        KI:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Ki
+        KG:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Kg
+        CS:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Cs
+        CI:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Ci
+        CG:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Cg
+        KE:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Ke
+        X:
+          type: number
+          maximum: 0.5
+          minimum: 0.0
+          title: X
+      additionalProperties: false
+      type: object
+      required:
+      - K
+      - WUM
+      - WLM
+      - WDM
+      - C
+      - B
+      - IM
+      - SM
+      - EX
+      - KI
+      - KG
+      - CS
+      - CI
+      - CG
+      - KE
+      - X
+      title: Params
+    SimulateRequest:
+      properties:
+        p_mm:
+          items:
+            type: number
+            minimum: 0.0
+          type: array
+          minItems: 1
+          title: P Mm
+        em_mm:
+          items:
+            type: number
+            minimum: 0.0
+          type: array
+          minItems: 1
+          title: Em Mm
+        params:
+          $ref: '#/components/schemas/Params'
+        state0:
+          $ref: '#/components/schemas/State0'
+        basin_area_km2:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Basin Area Km2
+        dt_hours:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Dt Hours
+      additionalProperties: false
+      type: object
+      required:
+      - p_mm
+      - em_mm
+      - params
+      - state0
+      title: SimulateRequest
+    SimulateResponse:
+      properties:
+        q_cms:
+          items:
+            type: number
+            minimum: 0.0
+          type: array
+          title: Q Cms
+        q_in_cms:
+          items:
+            type: number
+            minimum: 0.0
+          type: array
+          title: Q In Cms
+        qs_cms:
+          items:
+            type: number
+            minimum: 0.0
+          type: array
+          title: Qs Cms
+        qi_cms:
+          items:
+            type: number
+            minimum: 0.0
+          type: array
+          title: Qi Cms
+        qg_cms:
+          items:
+            type: number
+            minimum: 0.0
+          type: array
+          title: Qg Cms
+        state_end:
+          $ref: '#/components/schemas/State0'
+        model_version:
+          type: string
+          title: Model Version
+        model_build:
+          type: string
+          title: Model Build
+        water_balance_max_mm:
+          type: number
+          title: Water Balance Max Mm
+      type: object
+      required:
+      - q_cms
+      - q_in_cms
+      - qs_cms
+      - qi_cms
+      - qg_cms
+      - state_end
+      - model_version
+      - model_build
+      - water_balance_max_mm
+      title: SimulateResponse
+    State0:
+      properties:
+        WU:
+          type: number
+          minimum: 0.0
+          title: Wu
+        WL:
+          type: number
+          minimum: 0.0
+          title: Wl
+        WD:
+          type: number
+          minimum: 0.0
+          title: Wd
+        S:
+          type: number
+          minimum: 0.0
+          title: S
+        QS:
+          type: number
+          minimum: 0.0
+          title: Qs
+          default: 0.0
+        QI:
+          type: number
+          minimum: 0.0
+          title: Qi
+        QG:
+          type: number
+          minimum: 0.0
+          title: Qg
+      additionalProperties: false
+      type: object
+      required:
+      - WU
+      - WL
+      - WD
+      - S
+      - QI
+      - QG
+      title: State0
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

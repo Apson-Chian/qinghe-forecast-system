@@ -1,0 +1,955 @@
+openapi: 3.1.0
+info:
+  title: 青河流域洪水预报系统
+  description: 教学版：入库质控、HTTP 模型调用、签发发布和不可变快照复算。
+  version: 2.1.0
+paths:
+  /health:
+    get:
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/ingest:
+    post:
+      summary: Ingest
+      operationId: ingest_v1_ingest_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestReq'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /v1/observations:
+    get:
+      summary: Observations
+      operationId: observations_v1_observations_get
+      parameters:
+      - name: event_id
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Event Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/schemes:
+    get:
+      summary: Schemes
+      operationId: schemes_v1_schemes_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/SchemeView'
+                type: array
+                title: Response Schemes V1 Schemes Get
+    post:
+      summary: Create Scheme
+      operationId: create_scheme_v1_schemes_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemeReq'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchemeView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /v1/schemes/{scheme_id}/activate:
+    post:
+      summary: Activate
+      operationId: activate_v1_schemes__scheme_id__activate_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: scheme_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Scheme Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchemeView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/schemes/{scheme_id}/archive:
+    post:
+      summary: Archive
+      operationId: archive_v1_schemes__scheme_id__archive_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: scheme_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Scheme Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchemeView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/forecasts:
+    post:
+      summary: Create Forecast
+      operationId: create_forecast_v1_forecasts_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForecastReq'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      summary: Forecasts
+      operationId: forecasts_v1_forecasts_get
+      parameters:
+      - name: event_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Event Id
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ForecastView'
+                title: Response Forecasts V1 Forecasts Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/forecasts/{forecast_id}:
+    get:
+      summary: Forecast
+      operationId: forecast_v1_forecasts__forecast_id__get
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/forecasts/{forecast_id}/series:
+    get:
+      summary: Series
+      operationId: series_v1_forecasts__forecast_id__series_get
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      - name: include_obs
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Include Obs
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeriesView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/forecasts/{forecast_id}/evaluation.csv:
+    get:
+      summary: Evaluation Csv
+      operationId: evaluation_csv_v1_forecasts__forecast_id__evaluation_csv_get
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      responses:
+        '200':
+          description: 逐时误差及汇总指标，UTF-8 BOM CSV
+          content:
+            text/csv:
+              schema:
+                type: string
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/forecasts/{forecast_id}/replay:
+    get:
+      summary: Replay
+      operationId: replay_v1_forecasts__forecast_id__replay_get
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      summary: Recompute
+      operationId: recompute_v1_forecasts__forecast_id__replay_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/forecasts/{forecast_id}/issue:
+    post:
+      summary: Issue
+      operationId: issue_v1_forecasts__forecast_id__issue_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/forecasts/{forecast_id}/publish:
+    post:
+      summary: Publish
+      operationId: publish_v1_forecasts__forecast_id__publish_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/forecasts/{forecast_id}/product:
+    get:
+      summary: Product
+      operationId: product_v1_forecasts__forecast_id__product_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/products/{forecast_id}:
+    get:
+      summary: Published Product
+      operationId: published_product_v1_products__forecast_id__get
+      parameters:
+      - name: forecast_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Forecast Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/alerts:
+    get:
+      summary: Alerts
+      operationId: alerts_v1_alerts_get
+      parameters:
+      - name: forecast_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Forecast Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/ensemble:
+    post:
+      summary: Ensemble
+      operationId: ensemble_v1_ensemble_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForecastReq'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /v1/ensemble/{ensemble_id}:
+    get:
+      summary: Get Ensemble
+      operationId: get_ensemble_v1_ensemble__ensemble_id__get
+      parameters:
+      - name: ensemble_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ensemble Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/reports/daily:
+    get:
+      summary: Daily
+      operationId: daily_v1_reports_daily_get
+      parameters:
+      - name: day
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Day
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/inspections:
+    get:
+      summary: Inspections
+      operationId: inspections_v1_inspections_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      summary: Inspect
+      operationId: inspect_v1_inspections_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+  /v1/tasks:
+    get:
+      summary: Tasks
+      operationId: tasks_v1_tasks_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/audit:
+    get:
+      summary: Audit
+      operationId: audit_v1_audit_get
+      parameters:
+      - name: target
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Target
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    ForecastReq:
+      properties:
+        event_id:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Event Id
+        scheme_id:
+          anyOf:
+          - type: integer
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Scheme Id
+        note:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Note
+      type: object
+      required:
+      - event_id
+      title: ForecastReq
+    ForecastView:
+      properties:
+        id:
+          type: integer
+          title: Id
+        event_id:
+          type: string
+          title: Event Id
+        scheme_id:
+          type: integer
+          title: Scheme Id
+        scheme_version:
+          type: integer
+          title: Scheme Version
+        status:
+          type: string
+          title: Status
+        created_at:
+          type: string
+          title: Created At
+        operator:
+          type: string
+          title: Operator
+        model_version:
+          type: string
+          title: Model Version
+        snapshot_sha256:
+          type: string
+          title: Snapshot Sha256
+        metrics:
+          anyOf:
+          - additionalProperties:
+              anyOf:
+              - type: number
+              - type: 'null'
+            type: object
+          - type: 'null'
+          title: Metrics
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        published:
+          type: boolean
+          title: Published
+          default: false
+      type: object
+      required:
+      - id
+      - event_id
+      - scheme_id
+      - scheme_version
+      - status
+      - created_at
+      - operator
+      - model_version
+      - snapshot_sha256
+      - metrics
+      - error
+      title: ForecastView
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    IngestReq:
+      properties:
+        events:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          title: Events
+      type: object
+      title: IngestReq
+    IssueView:
+      properties:
+        forecast_id:
+          type: integer
+          title: Forecast Id
+        status:
+          type: string
+          title: Status
+        issued_at:
+          type: string
+          title: Issued At
+        issued_by:
+          type: string
+          title: Issued By
+        product_sha256:
+          type: string
+          title: Product Sha256
+      type: object
+      required:
+      - forecast_id
+      - status
+      - issued_at
+      - issued_by
+      - product_sha256
+      title: IssueView
+    Params:
+      properties:
+        K:
+          type: number
+          exclusiveMinimum: 0.0
+          title: K
+        WUM:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Wum
+        WLM:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Wlm
+        WDM:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Wdm
+        C:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: C
+        B:
+          type: number
+          exclusiveMinimum: 0.0
+          title: B
+        IM:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Im
+        SM:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Sm
+        EX:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Ex
+        KI:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Ki
+        KG:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Kg
+        CS:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Cs
+        CI:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Ci
+        CG:
+          type: number
+          exclusiveMaximum: 1.0
+          minimum: 0.0
+          title: Cg
+        KE:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Ke
+        X:
+          type: number
+          maximum: 0.5
+          minimum: 0.0
+          title: X
+      additionalProperties: false
+      type: object
+      required:
+      - K
+      - WUM
+      - WLM
+      - WDM
+      - C
+      - B
+      - IM
+      - SM
+      - EX
+      - KI
+      - KG
+      - CS
+      - CI
+      - CG
+      - KE
+      - X
+      title: Params
+    PublishView:
+      properties:
+        forecast_id:
+          type: integer
+          title: Forecast Id
+        status:
+          type: string
+          title: Status
+        product_sha256:
+          type: string
+          title: Product Sha256
+        delivered:
+          type: boolean
+          title: Delivered
+        url:
+          type: string
+          title: Url
+      type: object
+      required:
+      - forecast_id
+      - status
+      - product_sha256
+      - delivered
+      - url
+      title: PublishView
+    SchemeReq:
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 1
+          pattern: ^\S(?:.*\S)?$
+          title: Name
+        params:
+          $ref: '#/components/schemas/Params'
+        note:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Note
+      type: object
+      required:
+      - name
+      - params
+      title: SchemeReq
+    SchemeView:
+      properties:
+        id:
+          type: integer
+          title: Id
+        name:
+          type: string
+          title: Name
+        version:
+          type: integer
+          title: Version
+        status:
+          type: string
+          title: Status
+        params:
+          $ref: '#/components/schemas/Params'
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+        created_at:
+          type: string
+          title: Created At
+      type: object
+      required:
+      - id
+      - name
+      - version
+      - status
+      - params
+      - note
+      - created_at
+      title: SchemeView
+    SeriesView:
+      properties:
+        times:
+          items:
+            type: string
+          type: array
+          title: Times
+        q_sim_cms:
+          items:
+            type: number
+          type: array
+          title: Q Sim Cms
+        q_obs_cms:
+          anyOf:
+          - items:
+              anyOf:
+              - type: number
+              - type: 'null'
+            type: array
+          - type: 'null'
+          title: Q Obs Cms
+      type: object
+      required:
+      - times
+      - q_sim_cms
+      title: SeriesView
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer

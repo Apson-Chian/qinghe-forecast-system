@@ -1,0 +1,51 @@
+name: 自动检查
+'on': [push, pull_request]
+jobs:
+  test:
+    name: 测试与预报回归
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with: {python-version: '3.13.9'}
+      - name: 安装依赖
+        run: pip install -r requirements-lock.txt
+      - name: 模型测试
+        run: python -m pytest services/model/tests -q
+      - name: 业务服务测试
+        run: python -m pytest services/app/tests -q
+      - name: 检查接口文档
+        run: python scripts/export_contracts.py --check
+      - name: 预报流程回归
+        run: python scripts/golden_check.py
+      - name: 保存测试结果
+        uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: native-evidence, path: evidence/}
+  compose:
+    name: 容器部署验收
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with: {python-version: '3.13.9'}
+      - name: 安装依赖
+        run: pip install -r requirements-lock.txt
+      - name: 构建并启动服务
+        run: docker compose up --build --wait --wait-timeout 180
+      - name: 检查容器预报流程
+        run: python scripts/golden_check.py --url http://127.0.0.1:8000 --output evidence/compose-acceptance.json
+      - name: 收集容器日志
+        run: docker compose logs > compose.log
+        if: always()
+      - name: 停止测试服务
+        run: docker compose down -v
+        if: always()
+      - name: 保存容器验收结果
+        uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: compose-evidence, path: 'evidence/compose-acceptance.json'}

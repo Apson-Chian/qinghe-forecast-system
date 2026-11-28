@@ -1,0 +1,88 @@
+app:
+  host: 0.0.0.0
+  port: 8000
+  db_path: data/runtime/forecast.db
+  title: 青河流域洪水预报系统
+model_service:
+  host: 0.0.0.0
+  port: 8001
+  url: http://127.0.0.1:8001
+  timeout_s: 30
+  retries: 2
+  retry_backoff_s: 1.0
+data:
+  package_dir: data/数据包
+  events:
+  - event1
+  - event2
+  - event3
+  - event4
+  event_glob: events/{event}.csv
+  flood_control_file: 防汛特征值.csv
+  ensemble_file: 集合预报情景.csv
+  calibration_params_file: config/params_calibrated_v1.csv
+qc:
+  missing_markers:
+  - -999.0
+  step_hours: 6
+  bounds:
+    p_mm:
+    - 0.0
+    - 500.0
+    em_mm:
+    - 0.0
+    - 50.0
+    q_cms:
+    - 0.0
+    - 5000.0
+  check_order: true
+  station_weights:
+    青岭: 0.22
+    石林: 0.18
+    溪口: 0.15
+    龙潭: 0.17
+    白沙: 0.13
+    梅溪: 0.15
+  use_station_weights: true
+  inspection_interval_s: 60
+  timezone: Asia/Shanghai
+forecast:
+  default_scheme_name: calibrated-v1
+  dc_gate: 0.85
+  replay_tolerance_cms: 0.0001
+scheduler:
+  enabled: true
+  event_trigger: true
+  cron: 0 8 * * *
+  events:
+  - event1
+  operator: scheduler
+  timezone: Asia/Shanghai
+alerts:
+  enabled: true
+  webhook_url: ''
+  timeout_s: 5
+roles:
+  issue:
+  - manager
+  - forecaster_lead
+golden:
+  tol: 0.01
+  baseline_dc:
+    event1: 0.9997
+    event2: 0.9984
+    event3: 0.9997
+    event4: 0.9991
+model:
+  version: xaj-3source-1.1.0
+  basin_area_km2: 2000.0
+  dt_hours: 6.0
+  balance_tolerance_mm: 1.0e-06
+auth:
+  tokens:
+    demo-forecaster-key:
+      actor: forecaster01
+      role: forecaster
+    demo-manager-key:
+      actor: manager01
+      role: manager

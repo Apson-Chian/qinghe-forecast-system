@@ -1,0 +1,24 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
+**/Dockerfile text eol=lf
+Makefile text eol=lf
+
+# 冻结数据不转换换行，保证不同系统上的文件摘要一致。
+*.csv -text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.docx binary
+*.zip binary
+*.bundle binary

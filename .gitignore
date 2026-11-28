@@ -1,0 +1,76 @@
+# Python 环境与缓存
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# 本机配置与密钥
+.env
+.env.*
+!.env.example
+*.local.env
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+
+# 运行数据与备份
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+data/runtime/
+backups/
+*.log
+*.pid
+
+# 检查结果与交付文件
+/evidence/*
+!/evidence/README.md
+/reports/
+/dist/
+/build/
+/artifacts/
+/releases/
+/tmp/
+/temp/
+*.zip
+*.bundle
+*.tar
+*.tar.gz
+*.tgz
+
+# 编辑器和本机工具目录
+.idea/
+.vscode/
+/.*/
+!/.github/
+
+# 系统和办公软件临时文件
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+~$*
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# 浏览器测试工具
+node_modules/
+.npm/
+.npmrc
+playwright-report/
+test-results/

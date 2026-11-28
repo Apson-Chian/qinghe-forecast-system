@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青河流域洪水预报系统</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #fff; --ink: #1c2733; --sub: #64748b;
+    --line: #e2e8f0; --brand: #0b6e99; --brand2: #0e8a5f;
+    --warn: #b45309; --danger: #b91c1c; --ok: #15803d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: #fff; padding: 14px 24px;
+           display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  .badge { font-size: 12px; padding: 2px 10px; border-radius: 999px;
+           background: rgba(255,255,255,.18); }
+  .badge.ok { background: #16a34a; } .badge.bad { background: #dc2626; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line);
+          border-radius: 10px; padding: 16px 18px; margin-bottom: 18px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; color: var(--brand); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  select, input, button {
+    font: inherit; padding: 6px 10px; border: 1px solid var(--line);
+    border-radius: 6px; background: #fff; color: var(--ink); }
+  button { background: var(--brand); color: #fff; border: 0; cursor: pointer; }
+  button.ghost { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
+  button.small { padding: 2px 10px; font-size: 12px; border-radius: 5px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table { table-layout: fixed; }
+  td a { display:inline-block; white-space:nowrap; }
+  td, code { overflow-wrap: anywhere; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line);
+           vertical-align: top; }
+  th { color: var(--sub); font-weight: 500; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 4px; }
+  .tag.success { background: #dcfce7; color: var(--ok); }
+  .tag.failed { background: #fee2e2; color: var(--danger); }
+  .tag.issued { background: #dbeafe; color: #1d4ed8; }
+  .tag.active { background: #dcfce7; color: var(--ok); }
+  .tag.available { background: #f1f5f9; color: var(--sub); }
+  .tag.archived { background: #f1f5f9; color: #94a3b8; text-decoration: line-through; }
+  .tag.warning { background: #fef3c7; color: var(--warn); }
+  .tag.guarantee { background: #fee2e2; color: var(--danger); }
+  #msg { position: fixed; top: 14px; right: 14px; z-index: 50; display: flex;
+         flex-direction: column; gap: 8px; }
+  #msg div { background: #111827; color: #fff; padding: 8px 14px; border-radius: 8px;
+             font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  #chart-box { display: none; }
+  .legend { font-size: 12px; color: var(--sub); display: flex; gap: 16px; margin-top: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 4px;
+              vertical-align: middle; }
+  .muted { color: var(--sub); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>青河流域洪水预报系统</h1>
+  <span class="badge" id="health">健康检查中…</span>
+  <span class="badge" id="daily"></span>
+</header>
+<div id="msg"></div>
+<main>
+
+  <div class="card">
+    <h2>制作预报（UC1）</h2>
+    <div class="row">
+      <label>场次
+        <select id="event">
+          <option value="event1">event1（率定1）</option>
+          <option value="event2">event2（率定2）</option>
+          <option value="event3">event3（率定3）</option>
+          <option value="event4">event4（检验）</option>
+        </select>
+      </label>
+      <label>身份令牌 <input id="token" type="password" autocomplete="off" placeholder="填写预报员或签发人令牌" style="width:240px"></label>
+      <button onclick="makeForecast()">起报</button>
+      <button class="ghost" onclick="makeEnsemble()">集合预报</button>
+      <button class="ghost" onclick="ingest()">重新入库</button>
+    </div>
+    <p class="muted">先入库并通过质控，再起报。预报员可起报，签发人负责审核、签发与发布。教学令牌见 README。</p>
+  </div>
+
+  <div class="card">
+    <h2>预报记录与产品签发（UC2 / UC3）</h2>
+    <table id="fc-table"><colgroup><col style="width:5%"><col style="width:8%"><col style="width:8%"><col style="width:13%"><col style="width:8%"><col style="width:12%"><col style="width:18%"><col style="width:28%"></colgroup>
+      <thead><tr><th>ID</th><th>场次</th><th>方案</th><th>状态</th><th>DC</th>
+        <th>操作员</th><th>时间</th><th>操作</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card" id="chart-box">
+    <h2 id="chart-title">流量过程线</h2>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><i style="background:#0b6e99"></i>模拟流量</span>
+      <span><i style="background:#0e8a5f"></i>实测流量</span>
+      <span><i style="background:#93c5fd;height:8px"></i>面雨量（倒柱）</span>
+    </div>
+  </div>
+
+  <div class="card" id="replay-box" style="display:none">
+    <h2>历史复盘（UC3）：输入快照与留痕</h2>
+    <div id="replay"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>方案参数管理（UC4）</h2>
+      <div class="row"><label>方案名称 <input id="scheme-name" placeholder="如 calibrated-v2"></label>
+      <button class="small" onclick="createScheme()">新增版本</button></div>
+      <label class="muted" for="scheme-params">参数（JSON，可从当前默认方案复制后修改）</label>
+      <textarea id="scheme-params" rows="6" style="width:100%;font:12px monospace" aria-label="完整模型参数"></textarea>
+      <table id="scheme-table">
+        <thead><tr><th>ID</th><th>名称</th><th>版本</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>预警（O2）</h2>
+      <table id="alert-table">
+        <thead><tr><th>ID</th><th>预报</th><th>级别</th><th>阈值</th><th>洪峰</th>
+          <th>推送</th><th>时间</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card"><h2>数据到报与独立质控巡检（UC5）</h2>
+    <button class="ghost" onclick="inspectData()">立即巡检</button>
+    <pre id="monitor" style="white-space:pre-wrap"></pre></div>
+  <div class="card">
+    <h2>操作留痕（append-only）</h2>
+    <table id="audit-table">
+      <thead><tr><th>ID</th><th>时间</th><th>操作者</th><th>动作</th><th>对象</th>
+        <th>详情</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const H = () => ({"Content-Type":"application/json", ...($("token").value
+  ? {"Authorization":"Bearer "+$("token").value} : {})});
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(text) {
+  const d = document.createElement("div");
+  d.textContent = text;
+  $("msg").appendChild(d);
+  setTimeout(() => d.remove(), 3500);
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, Object.assign({headers: H()}, opts));
+  let body = null;
+  try { body = await r.json(); } catch (_) { /* 非 JSON */ }
+  if (!r.ok) {
+    const detail = body && body.detail ? body.detail : r.status;
+    throw new Error(`${r.status} ${typeof detail === "string" ? detail : JSON.stringify(detail)}`);
+  }
+  return body;
+}
+
+function tag(v) { return `<span class="tag ${esc(v)}">${esc(v)}</span>`; }
+
+async function refreshHealth() {
+  try {
+    const h = await api("/health");
+    const el = $("health");
+    el.textContent = `服务 ${h.status} · 数据库 ${h.db} · 模型服务 ${h.model_service} · 调度 ${h.scheduler}`;
+    el.className = "badge " + (h.status === "ok" ? "ok" : "bad");
+  } catch (e) {
+    $("health").textContent = "服务不可达";
+    $("health").className = "badge bad";
+  }
+}
+
+async function refreshDaily() {
+  try {
+    const d = await api("/v1/reports/daily");
+    $("daily").textContent =
+      `${d.date} · 到报 ${d.received_steps}/${d.expected_steps} 时段 (${(d.arrival_rate*100).toFixed(1)}%) · 有效 ${d.valid_steps} 时段`;
+  } catch (_) {}
+}
+
+async function refreshForecasts() {
+  const list = await api("/v1/forecasts");
+  const tb = $("fc-table").querySelector("tbody");
+  tb.innerHTML = list.slice().reverse().map((f) => {
+    const dc = f.metrics && f.metrics.dc != null
+      ? Number(f.metrics.dc).toFixed(4) : "—";
+    const issueBtn = f.status === "success"
+      ? `<button class="small" onclick="issue(${f.id})">签发</button> ` : "";
+    return `<tr><td>${f.id}</td><td>${f.event_id}</td>
+      <td>#${f.scheme_id} v${f.scheme_version}</td><td>${tag(f.status)}${f.published ? " 已发布" : ""}</td>
+      <td>${dc}</td><td>${esc(f.operator)}</td>
+      <td class="muted">${esc(f.created_at)}</td>
+      <td><button class="small ghost" onclick="showChart(${f.id},'${f.event_id}')">过程线</button>
+      ${issueBtn}
+      ${f.status === "issued" ? `<button class="small" onclick="publish(${f.id})">发布/重试推送</button> ${f.published ? `<a href="/v1/products/${f.id}" download>下载产品</a>` : ""} ` : ""}
+      <button class="small ghost" onclick="recompute(${f.id})">复算</button>
+      <button class="small ghost" onclick="showReplay(${f.id})">复盘</button> <a href="/v1/forecasts/${f.id}/evaluation.csv" download>误差CSV</a></td></tr>`;
+  }).join("") || `<tr><td colspan="8" class="muted">暂无预报，请先起报</td></tr>`;
+}
+
+async function refreshSchemes() {
+  const list = await api("/v1/schemes");
+  const tb = $("scheme-table").querySelector("tbody");
+  if (!$("scheme-params").value) $("scheme-params").value = JSON.stringify((list.find(s=>s.status==="active")||list[0]||{}).params||{},null,2);
+  tb.innerHTML = list.map((s) => `<tr><td>${s.id}</td><td>${esc(s.name)}</td>
+    <td>v${s.version}</td><td>${tag(s.status)}</td>
+    <td>${s.status === "available"
+      ? `<button class="small" onclick="schemeAct(${s.id})">激活</button>` : ""}
+    ${s.status === "available"
+      ? `<button class="small ghost" onclick="schemeArc(${s.id})">归档</button>` : ""}
+    </td></tr>`).join("");
+}
+
+async function refreshAlerts() {
+  const list = await api("/v1/alerts");
+  const tb = $("alert-table").querySelector("tbody");
+  tb.innerHTML = list.slice().reverse().map((a) => `<tr><td>${a.id}</td>
+    <td>#${a.forecast_id}</td><td>${tag(a.level)}</td>
+    <td>${a.threshold_cms}</td><td>${a.peak_cms}</td>
+    <td>${a.pushed ? "已推送" : "未推送"}</td>
+    <td class="muted">${a.created_at}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="muted">无预警</td></tr>`;
+}
+
+async function refreshAudit() {
+  const list = await api("/v1/audit");
+  const tb = $("audit-table").querySelector("tbody");
+  tb.innerHTML = list.slice(-30).reverse().map((a) => `<tr><td>${a.id}</td>
+    <td class="muted">${a.ts}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td>
+    <td>${esc(a.target)}</td>
+    <td class="muted">${esc(JSON.stringify(a.detail).slice(0, 90))}</td></tr>`).join("");
+}
+
+function refreshAll() {
+  return Promise.allSettled([refreshHealth(), refreshDaily(),
+    refreshForecasts(), refreshSchemes(), refreshAlerts(), refreshAudit(), refreshMonitor()]);
+}
+
+async function ingest() {
+  try {
+    const r = await api("/v1/ingest", {method: "POST",
+      body: JSON.stringify({events: null})});
+    toast(`入库完成：${r.ingested} 场，质控问题 ${r.issues.length} 条`);
+    refreshAll();
+  } catch (e) { toast("入库失败：" + e.message); }
+}
+
+async function makeForecast() {
+  try {
+    const f = await api("/v1/forecasts", {method: "POST",
+      body: JSON.stringify({event_id: $("event").value})});
+    toast(`预报 #${f.id} 完成（${f.status}）`);
+    refreshAll();
+  } catch (e) { toast("起报失败：" + e.message); }
+}
+
+async function makeEnsemble() {
+  try {
+    const r = await api("/v1/ensemble", {method: "POST",
+      body: JSON.stringify({event_id: $("event").value})});
+    toast(`集合预报 #${r.ensemble_id}：${r.members.length} 个成员`);
+    drawChart({...r,q_sim_cms:r.mean_cms}, {rows:r.p_mm.map(p=>({p_areal_mm:p}))},
+      `集合 #${r.ensemble_id} · 均值与实测（阴影为情景经验P10—P90）`);
+    refreshAudit();
+  } catch (e) { toast("集合预报失败：" + e.message); }
+}
+
+async function issue(id) {
+  try {
+    const r = await api(`/v1/forecasts/${id}/issue`, {method: "POST"});
+    toast(`预报 #${r.forecast_id} 已签发（${r.issued_by}）`);
+    refreshAll();
+  } catch (e) { toast("签发失败：" + e.message); }
+}
+
+async function schemeAct(id) {
+  try { await api(`/v1/schemes/${id}/activate`, {method: "POST"}); refreshSchemes(); }
+  catch (e) { toast(e.message); }
+}
+async function schemeArc(id) {
+  try { await api(`/v1/schemes/${id}/archive`, {method: "POST"}); refreshSchemes(); }
+  catch (e) { toast(e.message); }
+}
+
+async function showChart(id, ev) {
+  const [s, replay] = await Promise.all([
+    api(`/v1/forecasts/${id}/series`), api(`/v1/forecasts/${id}/replay`)]);
+  const obs = {rows:replay.input.p_mm.map(p=>({p_areal_mm:p}))};
+  drawChart(s, obs, `预报 #${id} · ${ev} 流量过程线`);
+}
+
+function drawChart(s, obs, title) {
+  const W = 1080, Hh = 320, L = 52, R = 14, T = 16, B = 46;
+  const n = s.times.length;
+  const qmax = Math.max(...s.q_sim_cms, ...s.q_obs_cms, ...(s.p90_cms||[])) * 1.12 || 1;
+  const pmax = Math.max(...obs.rows.map((r) => r.p_areal_mm)) * 2.5 || 1;
+  const x = (i) => L + (W - L - R) * i / Math.max(n - 1, 1);
+  const yq = (v) => T + (Hh - T - B) * (1 - v / qmax);
+  const yp = (v) => T + (Hh - T - B) * (v / pmax);
+  const path = (arr) => arr.map((v, i) =>
+    `${i ? "L" : "M"}${x(i).toFixed(1)},${yq(v).toFixed(1)}`).join("");
+  let band = "";
+  if(s.p10_cms) { const points = s.p90_cms.map((q,i)=>`${x(i)},${yq(q)}`).concat(s.p10_cms.map((q,i)=>`${x(i)},${yq(q)}`).reverse()).join(" ");
+    band = `<polygon points="${points}" fill="#0b6e99" opacity=".15"/>`; }
+  let g = "";
+  for (let k = 0; k <= 4; k++) {
+    const v = qmax * k / 4, yy = yq(v);
+    g += `<line x1="${L}" y1="${yy}" x2="${W - R}" y2="${yy}" stroke="#e2e8f0"/>
+          <text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="11"
+            fill="#64748b">${Math.round(v)}</text>`;
+  }
+  const bars = obs.rows.map((r, i) => {
+    const bw = Math.max((W - L - R) / n - 1.5, 1.5);
+    return `<rect x="${x(i) - bw / 2}" y="${T}" width="${bw}"
+      height="${yp(r.p_areal_mm)-T}" fill="#93c5fd" opacity=".55"/>`;
+  }).join("");
+  const xt = s.times.map((t, i) => (i % 6 === 0)
+    ? `<text x="${x(i)}" y="${Hh - B + 16}" text-anchor="middle" font-size="10"
+        fill="#64748b">${esc(t.slice(5, 10))}<tspan x="${x(i)}" dy="11">${esc(t.slice(11, 16))}</tspan></text>`
+    : "").join("");
+  $("chart").innerHTML =
+    `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto">
+      ${g}${bars}${band}<text x="${W-R}" y="${T+12}" text-anchor="end" font-size="11">0 mm</text>
+      <text x="${W-R}" y="${T+(Hh-T-B)/2}" text-anchor="end" font-size="11">${(pmax/2).toFixed(1)} mm</text>
+      <path d="${path(s.q_obs_cms)}" fill="none" stroke="#0e8a5f" stroke-width="2"/>
+      <path d="${path(s.q_sim_cms)}" fill="none" stroke="#0b6e99" stroke-width="2"/>
+      ${xt}
+      <text x="${L}" y="${Hh - 4}" font-size="11" fill="#64748b">
+        流量 m³/s（左轴）· 面雨量 mm（右轴倒柱）</text>
+    </svg>`;
+  $("chart-title").textContent = title;
+  $("chart-box").style.display = "block";
+  $("chart-box").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+async function showReplay(id) {
+  const r = await api(`/v1/forecasts/${id}/replay`);
+  const rows = r.audit.map((a) =>
+    `<tr><td class="muted">${a.ts}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td>
+     <td class="muted">${esc(JSON.stringify(a.detail))}</td></tr>`).join("");
+  $("replay").innerHTML = `
+    <p class="muted">输入快照指纹 <code>${r.snapshot_sha256}</code>
+      · 模型 ${r.model_version} · 方案 ${esc(r.scheme?.name || "旧版快照")}#v${r.scheme?.version || "?"}</p>
+    <table><thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>详情</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+  $("replay-box").style.display = "block";
+  $("replay-box").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+async function createScheme() {
+  try { await api("/v1/schemes", {method:"POST",body:JSON.stringify({name:$("scheme-name").value,params:JSON.parse($("scheme-params").value)})});
+    toast("方案版本已创建，请审核后激活");refreshAll(); } catch(e) {toast(e.message);}
+}
+async function publish(id) {
+  try {const p=await api(`/v1/forecasts/${id}/publish`,{method:"POST"});
+    toast("产品已发布，可点击“下载产品”保存签发结果");refreshAll();
+  } catch(e){toast(e.message);}
+}
+async function recompute(id) {
+  try {const r=await api(`/v1/forecasts/${id}/replay`,{method:"POST"});
+    toast(`复算${r.matches?"一致":"有差异"}，最大绝对差 ${r.max_abs_diff_cms} m³/s`);showReplay(id);
+  } catch(e){toast(e.message);}
+}
+async function refreshMonitor() {
+  const [daily,inspections,tasks]=await Promise.all([api('/v1/reports/daily'),api('/v1/inspections'),api('/v1/tasks')]);
+  const last=inspections[0];
+  $("monitor").textContent=JSON.stringify({date:daily.date,per_event:daily.per_event,
+    latest_inspection:last?{time:last.ts,issues:last.detail.issues}:"等待巡检（默认每60秒）",tasks:tasks.slice(0,5)},null,2);
+}
+async function inspectData(){try{const r=await api('/v1/inspections',{method:'POST'});toast(`巡检完成：${r.issues.length} 个问题`);refreshAll();}catch(e){toast(e.message);}}
+
+refreshAll();
+setInterval(refreshHealth, 30000);
+</script>
+</body>
+</html>

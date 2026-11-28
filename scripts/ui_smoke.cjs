@@ -1,0 +1,30 @@
+// Optional browser QA: installed Playwright required; QH_BROWSER_EXECUTABLE overrides its browser.
+const {chromium}=require('playwright');
+const fs=require('fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.QH_BROWSER_EXECUTABLE||chromium.executablePath()});
+ const page=await browser.newPage({viewport:{width:1366,height:1000},deviceScaleFactor:2,acceptDownloads:true});let errors=[];
+ page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.message)});
+ const post=async(name,path)=>{console.log(name,path);const response=page.waitForResponse(r=>r.url().endsWith(path)&&r.request().method()==='POST');const m=path.match(/^\/v1\/forecasts\/(\d+)\//);const root=m?page.locator('#fc-table tbody tr').filter({has:page.getByRole('cell',{name:m[1],exact:true})}):page;await root.getByRole('button',{name,exact:true}).click();const r=await response;if(r.status()>=400)throw Error(await r.text());return r.json();};
+ await page.goto('http://127.0.0.1:8000/ui/');await page.locator('#health.ok').waitFor();
+ await page.locator('#token').fill('demo-manager-key');
+ const fc=await post('起报','/v1/forecasts');
+ await page.waitForFunction(()=>document.querySelector('#fc-table tbody').textContent.includes('0.9997'));
+ await post('签发',`/v1/forecasts/${fc.id}/issue`);
+ await post('发布/重试推送',`/v1/forecasts/${fc.id}/publish`);const download=page.waitForEvent('download');await page.locator('#fc-table tbody tr').filter({has:page.getByRole('cell',{name:String(fc.id),exact:true})}).getByRole('link',{name:'下载产品'}).click();await download;
+ await post('复算',`/v1/forecasts/${fc.id}/replay`);
+ await page.getByRole('button',{name:'过程线',exact:true}).first().click();await page.locator('#chart svg').waitFor();
+ const zeroBars=await page.locator('#chart rect').evaluateAll(rects=>rects.filter(r=>+r.getAttribute('height')===0).length);
+ const schemeName='browser-reviewed-'+Date.now();await page.locator('#scheme-name').fill(schemeName);const scheme=await post('新增版本','/v1/schemes');
+ await page.getByRole('row').filter({hasText:schemeName}).getByRole('button',{name:'激活',exact:true}).click();
+ await page.waitForFunction(()=>[...document.querySelectorAll('#scheme-table tbody tr')].some(r=>r.textContent.includes('browser-reviewed')&&r.textContent.includes('active')));
+ await post('立即巡检','/v1/inspections');await page.locator('#monitor').filter({hasText:'latest_inspection'}).waitFor();
+ await page.waitForFunction(()=>!document.querySelector('#msg div'));
+ await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:process.cwd()+'/evidence/ui-overview.png',fullPage:false});
+ await page.locator('#chart-box').screenshot({path:process.cwd()+'/evidence/ui-chart.png'});
+ const csv=await page.request.get(`http://127.0.0.1:8000/v1/forecasts/${fc.id}/evaluation.csv`);if(csv.status()!==200)throw Error('CSV export failed');
+ await page.locator('#event').selectOption('event2');const ens=await post('集合预报','/v1/ensemble');await page.locator('#chart polygon').waitFor();
+ await page.locator('#chart-box').screenshot({path:process.cwd()+'/evidence/ui-ensemble.png'});
+ fs.writeFileSync('evidence/ui-smoke.json',JSON.stringify({executed_at:new Date().toISOString(),browser:'headless Google Chrome via Playwright',forecast_id:fc.id,dc:fc.metrics.dc,ensemble_members:ens.members.length,scheme_id:scheme.id,zero_rain_bars:zeroBars,checks:['load','forecast','DC display','sign','publish/download','recompute','historical chart','create/activate scheme','QC inspection','error CSV export','15-member ensemble chart'],page_errors:errors},null,2));
+ if(errors.length)throw Error(errors.join('\n'));console.log('UI smoke passed');await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});
