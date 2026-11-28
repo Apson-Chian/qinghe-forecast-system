@@ -38,6 +38,9 @@ backups/
 # 检查结果与交付文件
 /evidence/*
 !/evidence/README.md
+!/evidence/team/
+/evidence/team/*
+!/evidence/team/zhao-zhihao/
 /reports/
 /dist/
 /build/

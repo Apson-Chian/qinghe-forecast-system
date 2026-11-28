@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "E:\����������ҵ\qinghe-forecast-system\scripts\run_local.py", line 29, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ~~~~^^
+  File "E:\����������ҵ\qinghe-forecast-system\scripts\run_local.py", line 11, in main
+    cfg=yaml.safe_load((REPO/'config/settings.yaml').read_text());procs=[]
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\ེ���\AppData\Roaming\uv\python\cpython-3.13.9-windows-x86_64-none\Lib\pathlib\_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ེ���\AppData\Roaming\uv\python\cpython-3.13.9-windows-x86_64-none\Lib\pathlib\_abc.py", line 633, in read_text
+    return f.read()
+           ~~~~~~^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xaa in position 93: illegal multibyte sequence
+Exit code: 1
