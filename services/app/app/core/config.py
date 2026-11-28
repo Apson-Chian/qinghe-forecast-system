@@ -27,13 +27,30 @@ _CAST = {"port": int, "timeout_s": float, "retries": int, "retry_backoff_s": flo
          "tol": float, "dc_gate": float, "enabled": bool, "step_hours": int, "use_station_weights": bool, "event_trigger": bool, "inspection_interval_s": float}
 
 
-def _cast(key, value):
+
+def _cast(key, value, original_value=None):
+    # 优先根据 YAML 原始类型识别布尔配置
+    if isinstance(original_value, bool) or _CAST.get(key) is bool:
+        normalized = str(value).strip().lower()
+
+        if normalized in ("1", "true", "yes", "on"):
+            return True
+
+        if normalized in ("0", "false", "no", "off"):
+            return False
+
+        raise ValueError(
+            f"Invalid boolean value for {key}: {value!r}. "
+            "Expected true/false, 1/0, yes/no, or on/off."
+        )
+
+    # 保留原有数字及其他显式类型转换规则
     if key in _CAST:
         t = _CAST[key]
-        if t is bool:
-            return str(value).lower() in ("1", "true", "yes", "on")
         return t(value)
+
     return value
+
 
 
 @lru_cache(maxsize=None)
@@ -44,11 +61,24 @@ def get_settings() -> dict:
             continue
         for key in list(body):
             env = f"QH_{section.upper()}_{key.upper()}"
+
             if env in os.environ:
-                body[key] = yaml.safe_load(os.environ[env]) if isinstance(body[key], (dict, list)) else _cast(key, os.environ[env])
+                original_value = body[key]
+
+                if isinstance(original_value, (dict, list)):
+                    body[key] = yaml.safe_load(os.environ[env])
+                else:
+                    body[key] = _cast(
+                        key,
+                        os.environ[env],
+                        original_value
+                    )
+
     if "QH_AUTH_TOKENS" in os.environ:
         cfg["auth"]["tokens"] = json.loads(os.environ["QH_AUTH_TOKENS"])
+
     return cfg
+
 
 
 def reload_settings() -> dict:
