@@ -70,3 +70,19 @@ docs/               需求、接口、运维及测试文档
 ```
 
 配置入口为 `config/settings.yaml`，环境变量可覆盖业务配置。日志、数据库、虚拟环境、截图、Word 和打包文件不纳入 Git；正式报告和验收材料单独归档。
+
+## 打包提交
+
+全部修改提交、工作区干净后运行：
+
+```sh
+.venv/bin/python scripts/package_submission.py --output ../二期最终提交 --report reports/青河流域洪水预报系统_二期总结报告.docx --evidence-dir evidence/release
+```
+
+打包脚本从当前提交提取源码，附上完整 Git 历史、报告和指定验收材料，并检查文件摘要及历史恢复。输出目录必须在仓库外，已存在的目录不会覆盖。只需要源码和历史时，可以省略报告和验收目录参数。
+
+拿到压缩包后可再次检查：
+
+```sh
+.venv/bin/python scripts/package_submission.py --verify ../二期最终提交/青河洪水预报系统_二期提交版.zip
+```
