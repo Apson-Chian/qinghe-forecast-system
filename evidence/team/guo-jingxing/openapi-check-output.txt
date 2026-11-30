@@ -1,0 +1,4 @@
+开始 2026-11-29 22:08:21 CST
+$ .venv/bin/python scripts/export_contracts.py --check
+结束 2026-11-29 22:08:24 CST
+退出码 0

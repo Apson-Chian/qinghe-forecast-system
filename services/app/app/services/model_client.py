@@ -29,8 +29,15 @@ def simulate(p_mm,em_mm,params,state0,*,hydrology=None):
 
 
 def health():
-    cfg=get_settings()['model_service']
+    cfg = get_settings()['model_service']
     try:
-        r=httpx.get(cfg['url'].rstrip('/')+'/health',timeout=min(float(cfg['timeout_s']),2.0))
-        return 'ok' if r.status_code==200 and r.json().get('status')=='ok' else 'error'
-    except (httpx.HTTPError,ValueError):return 'unreachable'
+        response = httpx.get(
+            cfg['url'].rstrip('/') + '/health',
+            timeout=min(float(cfg['timeout_s']), 2.0),
+        )
+        if response.status_code != 200:
+            return 'error'
+        payload = response.json()
+    except (httpx.HTTPError, ValueError):
+        return 'unreachable'
+    return 'ok' if isinstance(payload, dict) and payload.get('status') == 'ok' else 'error'
