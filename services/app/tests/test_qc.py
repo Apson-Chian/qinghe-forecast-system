@@ -81,3 +81,185 @@ def test_real_event1_is_clean():
     rows, issues = qc.inspect_event("event1")
     assert len(rows) == 40
     assert issues == []
+
+
+def test_duplicate_timestamp_is_disorder(patch_df):
+    patch_df(_df([
+        ("2023-07-16 00:00", 1.0, 2.0, 30.0),
+        ("2023-07-16 00:00", 2.0, 2.0, 31.0),
+    ]))
+
+    _, issues = qc.inspect_event("evt")
+
+    assert any(i["kind"] == "disorder" for i in issues)
+
+
+def test_check_order_false_does_not_report_disorder(patch_df, monkeypatch):
+    monkeypatch.setenv("QH_QC_CHECK_ORDER", "false")
+
+    from app.core.config import reload_settings
+    reload_settings()
+
+    patch_df(_df([
+        ("2023-07-16 06:00", 1.0, 2.0, 30.0),
+        ("2023-07-16 00:00", 2.0, 2.0, 31.0),
+    ]))
+
+    _, issues = qc.inspect_event("evt")
+
+    assert not any(i["kind"] == "disorder" for i in issues)
+    assert any(i["kind"] == "step" for i in issues)
+
+
+def test_wrong_event_length_is_detected(patch_df):
+    patch_df(_df([
+        ("2023-07-16 00:00", 1.0, 2.0, 30.0),
+    ]))
+
+    _, issues = qc.inspect_event("event1")
+
+    assert any(i["kind"] == "length" for i in issues)
+
+
+def test_station_nan_is_detected(patch_df, monkeypatch):
+    monkeypatch.setenv("QH_QC_USE_STATION_WEIGHTS", "true")
+
+    from app.core.config import reload_settings
+    reload_settings()
+
+    df = _df([
+        ("2023-07-16 00:00", 1.0, 2.0, 30.0),
+    ])
+
+    for station in reload_settings()["qc"]["station_weights"]:
+        df[f"P_{station}(mm)"] = 1.0
+
+    first_station = next(iter(reload_settings()["qc"]["station_weights"]))
+    df.loc[0, f"P_{first_station}(mm)"] = float("nan")
+
+    patch_df(df)
+
+    rows, issues = qc.inspect_event("evt")
+
+    assert any(i["kind"] == "station" for i in issues)
+    assert rows[0]["p_areal_mm"] is None
+
+
+
+@pytest.mark.parametrize(
+    "bad_value",
+    [float("nan"), float("inf"), -999, -1.0, 501.0, "bad"],
+)
+def test_station_invalid_values_are_detected(patch_df, monkeypatch, bad_value):
+    monkeypatch.setenv("QH_QC_USE_STATION_WEIGHTS", "true")
+
+    from app.core.config import reload_settings
+    reload_settings()
+
+    df = _df([
+        ("2023-07-16 00:00", 1.0, 2.0, 30.0),
+    ])
+
+    weights = reload_settings()["qc"]["station_weights"]
+
+    for station in weights:
+        col = f"P_{station}(mm)"
+        df[col] = 1.0
+        df[col] = df[col].astype(object)
+
+    first_station = next(iter(weights))
+    df.loc[0, f"P_{first_station}(mm)"] = bad_value
+
+    patch_df(df)
+
+    rows, issues = qc.inspect_event("evt")
+
+    assert any(i["kind"] == "station" for i in issues)
+    assert rows[0]["p_areal_mm"] is None
+
+
+
+def test_missing_station_column_is_detected(patch_df, monkeypatch):
+    monkeypatch.setenv("QH_QC_USE_STATION_WEIGHTS", "true")
+
+    from app.core.config import reload_settings
+    reload_settings()
+
+    df = _df([
+        ("2023-07-16 00:00", 1.0, 2.0, 30.0),
+    ])
+
+    weights = reload_settings()["qc"]["station_weights"]
+
+    for station in weights:
+        df[f"P_{station}(mm)"] = 1.0
+
+    first_station = next(iter(weights))
+    df = df.drop(columns=[f"P_{first_station}(mm)"])
+
+    patch_df(df)
+
+    rows, issues = qc.inspect_event("evt")
+
+    assert any(i["kind"] == "station" for i in issues)
+    assert rows[0]["p_areal_mm"] is None
+
+
+def test_valid_boundary_values_are_accepted(patch_df):
+    patch_df(_df([
+        ("2023-07-16 00:00", 0.0, 0.0, 0.0),
+        ("2023-07-16 06:00", 500.0, 50.0, 5000.0),
+    ]))
+
+    rows, issues = qc.inspect_event("evt")
+
+    assert issues == []
+    assert len(rows) == 2
+    assert rows[0]["p_areal_mm"] == 0.0
+    assert rows[1]["p_areal_mm"] == 500.0
+
+
+def test_invalid_timestamp_is_reported(patch_df):
+    patch_df(_df([
+        ("invalid-time", 1.0, 2.0, 30.0),
+    ]))
+
+    _, issues = qc.inspect_event("evt")
+
+    assert any(i["kind"] == "disorder" for i in issues)
+
+
+
+@pytest.mark.parametrize(
+    "weights_override",
+    [
+        "{青岭: 0.4, 石林: 0.5}",  # 权重总和为 0.9
+        "{青岭: 0.6, 石林: 0.5}",  # 权重总和为 1.1
+    ],
+)
+def test_invalid_station_weights_are_rejected(
+    patch_df, monkeypatch, weights_override
+):
+    monkeypatch.setenv("QH_QC_USE_STATION_WEIGHTS", "true")
+
+    from app.core.config import reload_settings
+
+    reload_settings()
+
+    monkeypatch.setenv(
+        "QH_QC_STATION_WEIGHTS",
+        weights_override
+    )
+    reload_settings()
+
+    df = _df([
+        ("2023-07-16 00:00", 1.0, 2.0, 30.0),
+    ])
+
+    for station in reload_settings()["qc"]["station_weights"]:
+        df[f"P_{station}(mm)"] = 1.0
+
+    patch_df(df)
+
+    with pytest.raises(ValueError, match="站点权重之和必须为 1"):
+        qc.inspect_event("evt")
