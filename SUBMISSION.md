@@ -1,11 +1,11 @@
 # 交付说明
 
-源码仓库保存代码、测试、锁定依赖、部署定义、示例配置、冻结数据及维护文档。报告和验收结果独立归档。
+提交包包含系统源码、Git历史、总结报告、技术文档、演示数据和验收结果。
 
-1. 按README启动系统，操作页面为 `/ui/`，接口文档为 `/docs`。
-2. 运行测试与真实HTTP验收，正式运行结果写入 `evidence/release_20261203/`；云端结果在对应提交的Actions中核对。
-3. Word报告位于本地 `reports/`，目录在前、摘要在后；它和截图、日志、数据库及压缩包不纳入源码Git。
-4. 所有修改提交后，用 `scripts/package_submission.py` 生成源码、完整Git bundle、Word报告、验收材料及文件校验清单组成的交付包。脚本会验证源码和Git对象一致、文件摘要正确、Git历史可以恢复。
-5. 最终标签以实际验收通过后的提交为准，已有成员提交和合并记录保持不变。
+1. 按README执行 `docker compose up --build --wait`，访问 `http://127.0.0.1:8000/ui/`。
+2. `docs/SRS.md`说明需求，`docs/openapi.yaml`与`docs/openapi-model.yaml`为双服务接口，`docs/运维手册.md`说明配置、备份和恢复。
+3. `docs/测试报告.md`记录测试方法与结果，`docs/验收对照.md`对应课件要求；验收材料包含JUnit、HTTP结果、页面截图和云端检查。
+4. 离线恢复仓库：`git clone Git历史.bundle qinghe-restored`。
+5. 校验压缩包：`python qinghe-forecast-system/scripts/package_submission.py --verify 压缩包路径`。
 
-原始个人过程记录已另行备份，个人核验状态及本次集成范围见 `docs/集成验收记录.md`。演示令牌只用于课程本地测试，实际部署需替换身份映射。
+演示身份令牌见README。实际使用时配置身份映射和质控通知接收地址。

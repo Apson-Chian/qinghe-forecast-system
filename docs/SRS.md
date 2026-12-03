@@ -43,4 +43,4 @@
 
 ## 5 追溯和交付
 
-完整验收映射见 `验收对照.md`；测试命令、数量、黄金基线和运行环境见 `测试报告.md`。根目录含 README、Dockerfile、Compose、Makefile、依赖锁；docs 含 SRS/OpenAPI/运维/总结/设计决策；数据及 golden、真实 Git 历史随包交付。当前仓库从源码快照初始化；里程碑标签和协作记录按后续实际执行情况建立。
+完整验收映射见 `验收对照.md`；测试命令、数量、黄金基线和运行环境见 `测试报告.md`。根目录含 README、Dockerfile、Compose、Makefile、依赖锁；docs 含 SRS/OpenAPI/运维/总结/设计决策；数据及 golden、真实 Git 历史随包交付。功能验收版本标记为m4-final，提交材料的版本信息见校验清单。
