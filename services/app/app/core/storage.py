@@ -6,6 +6,7 @@
 """
 import json
 import sqlite3
+import time
 from contextlib import contextmanager
 from functools import wraps
 from threading import RLock
@@ -385,6 +386,10 @@ class Storage:
             issues INTEGER NOT NULL,detail TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS tasks(task_key TEXT PRIMARY KEY,status TEXT NOT NULL,
             created_at TEXT NOT NULL,forecast_id INTEGER,error TEXT);
+        CREATE TABLE IF NOT EXISTS qc_notifications(id INTEGER PRIMARY KEY AUTOINCREMENT,
+            issue_key TEXT NOT NULL UNIQUE,payload TEXT NOT NULL,status TEXT NOT NULL,
+            attempts INTEGER NOT NULL DEFAULT 0,last_attempt_epoch REAL,
+            created_at TEXT NOT NULL,delivered_at TEXT,last_error TEXT);
         """)
         for table in ['input_snapshots','forecast_series','audit_log','products','publications','deliveries','inspections','ingest_runs']:
             for action in ['UPDATE','DELETE']:
@@ -470,3 +475,35 @@ class Storage:
 
     def list_ingest_runs(self):
         return [dict(r) for r in self._q('SELECT * FROM ingest_runs ORDER BY id')]
+
+    @transactional
+    def enqueue_qc_notification(self,key,payload,configured):
+        self._q('INSERT OR IGNORE INTO qc_notifications(issue_key,payload,status,created_at) VALUES(?,?,?,?)',
+                (key,json.dumps(payload,ensure_ascii=False),'pending' if configured else 'unconfigured',self._now()))
+        self._q("UPDATE qc_notifications SET status=?,attempts=0,last_attempt_epoch=NULL,"
+                "delivered_at=NULL,last_error=NULL,created_at=? WHERE issue_key=? AND status='resolved'",
+                ('pending' if configured else 'unconfigured',self._now(),key))
+        return self._q('SELECT id FROM qc_notifications WHERE issue_key=?',(key,)).fetchone()['id']
+
+    def claim_qc_notification(self,nid,retry_interval):
+        with self.atomic():
+            row=self._q('SELECT * FROM qc_notifications WHERE id=?',(nid,)).fetchone()
+            now=time.time()
+            if row['status']=='delivered':return False
+            if row['last_attempt_epoch'] is not None and now-row['last_attempt_epoch']<retry_interval:return False
+            self._q("UPDATE qc_notifications SET status='sending',attempts=attempts+1,last_attempt_epoch=? WHERE id=?",(now,nid))
+            return True
+
+    @transactional
+    def finish_qc_notification(self,nid,ok,detail):
+        self._q('UPDATE qc_notifications SET status=?,delivered_at=?,last_error=? WHERE id=?',
+                ('delivered' if ok else 'failed',self._now() if ok else None,None if ok else detail,nid))
+
+    @transactional
+    def resolve_qc_notifications(self,current_key):
+        self._q("UPDATE qc_notifications SET status='resolved' WHERE status IN ('pending','failed','unconfigured','delivered') "
+                'AND (? IS NULL OR issue_key!=?)',(current_key,current_key))
+
+    def list_qc_notifications(self):
+        return [dict(r) for r in self._q('SELECT id,issue_key,status,attempts,created_at,delivered_at,last_error '
+                                       'FROM qc_notifications ORDER BY id DESC LIMIT 100')]

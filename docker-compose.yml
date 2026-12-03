@@ -10,6 +10,7 @@ services:
       QH_MODEL_SERVICE_URL: http://model:8001
       QH_APP_DB_PATH: /data/runtime/forecast.db
       QH_SCHEDULER_ENABLED: "true"
+      QH_QC_NOTIFICATIONS_WEBHOOK_URL: ${QH_QC_NOTIFICATIONS_WEBHOOK_URL:-}
       # 校外或多人部署请配置 QH_AUTH_TOKENS 的服务端身份映射，见运维手册。
     volumes: [forecast_db:/data/runtime]
     ports: ["127.0.0.1:8000:8000"]

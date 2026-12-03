@@ -14,6 +14,7 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=6 CMD pytho
 CMD ["python", "-m", "uvicorn", "app.main:app", "--app-dir", "services/model", "--host", "0.0.0.0", "--port", "8001"]
 
 FROM base AS app
+COPY golden ./golden
 COPY services/app ./services/app
 COPY data/数据包 ./data/数据包
 COPY scripts ./scripts

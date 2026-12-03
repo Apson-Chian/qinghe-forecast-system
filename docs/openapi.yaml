@@ -567,6 +567,16 @@ paths:
           content:
             application/json:
               schema: {}
+  /v1/notifications/qc:
+    get:
+      summary: Qc Notifications
+      operationId: qc_notifications_v1_notifications_qc_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
   /v1/audit:
     get:
       summary: Audit

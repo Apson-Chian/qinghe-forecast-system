@@ -34,8 +34,8 @@ def areal_rainfall(df: pd.DataFrame):
     return w @ p
 
 
-def load_event_index() -> dict:
-    idx = pd.read_csv(package_dir() / "events_index.csv", encoding="utf-8-sig")
+def load_event_index(directory=None) -> dict:
+    idx = pd.read_csv((Path(directory) if directory is not None else package_dir()) / "events_index.csv", encoding="utf-8-sig")
     out = {}
     for _, r in idx.iterrows():
         out[r["场次编号"]] = {

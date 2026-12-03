@@ -19,6 +19,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("QH_QC_INSPECTION_INTERVAL_S", "0")
     monkeypatch.setenv("QH_DATA_PACKAGE_DIR", str(DATA_PACK))
     monkeypatch.setenv("QH_ALERTS_ENABLED", "true")
+    monkeypatch.setenv("QH_QC_NOTIFICATIONS_WEBHOOK_URL", "")
     from app.core.config import reload_settings
     reload_settings()
     from fastapi.testclient import TestClient
@@ -40,6 +41,9 @@ def seeded(client, monkeypatch):
                 "state_end": dict(state0), "model_version": "fake-1.0"}
 
     monkeypatch.setattr(model_client, "simulate", fake_simulate)
+    # 本夹具仅隔离下游业务；真实激活门禁由test_final_hardening单独覆盖。
+    from app.services import scheme_validation
+    monkeypatch.setattr(scheme_validation,"regress",lambda params:{"events":[],"fixture":"业务隔离"})
     r = client.post("/v1/ingest", json={"events": ["event1"]},
                     headers={"X-Operator": "tester"})
     assert r.status_code == 200

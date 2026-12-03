@@ -66,6 +66,11 @@ roles:
   issue:
   - manager
   - forecaster_lead
+qc_notifications:
+  enabled: true
+  webhook_url: ''
+  timeout_s: 5
+  retry_interval_s: 60
 golden:
   tol: 0.01
   baseline_dc:

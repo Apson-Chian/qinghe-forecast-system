@@ -43,6 +43,12 @@ def check(base):
             if r.status_code!=expected:raise AssertionError(f'{method} {path}: {r.status_code} {r.text}')
             return r.json()
         ingest=request('POST','/v1/ingest',json={});assert not ingest['issues'],ingest
+        default=next(s for s in request('GET','/v1/schemes') if s['status']=='active')
+        candidate=request('POST','/v1/schemes',201,json={'name':'验收回归方案','params':default['params']})
+        request('POST',f"/v1/schemes/{candidate['id']}/activate")
+        regression=next(a['detail'] for a in reversed(request('GET','/v1/audit'))
+                        if a['action']=='scheme.regression')
+        assert len(regression['events'])==len(cfg['golden']['baseline_dc'])
         for ev,baseline in cfg['golden']['baseline_dc'].items():
             started=time.perf_counter()
             fc=request('POST','/v1/forecasts',201,json={'event_id':ev})
@@ -70,7 +76,7 @@ def check(base):
         daily=request('GET','/v1/reports/daily');assert daily['arrival_rate']==1
         return {'executed_at':datetime.now(timezone.utc).isoformat(),
             'transport':'real HTTP between two services','events':results,'ensemble_members':len(ens['members']),
-            'daily':daily,'health':request('GET','/health')}
+            'daily':daily,'health':request('GET','/health'),'scheme_activation_regression':regression}
 
 
 def main():

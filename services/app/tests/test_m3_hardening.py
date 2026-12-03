@@ -38,6 +38,8 @@ def test_webhook_failure_does_not_block_forecast(client, monkeypatch):
                 "model_version": "fake-1.0"}
 
     monkeypatch.setattr(model_client, "simulate", fake_simulate)
+    from app.services import scheme_validation
+    monkeypatch.setattr(scheme_validation,"regress",lambda params:{"events":[],"fixture":"阈值预警隔离"})
     h = {"X-Operator": "tester"}
     assert client.post("/v1/ingest", json={"events": ["event2"]},
                        headers=h).status_code == 200

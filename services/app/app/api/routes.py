@@ -4,10 +4,10 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPBearer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from shared.contracts import Params
 from ..core.config import get_settings
-from ..services import model_client, pipeline
+from ..services import model_client, pipeline, scheme_validation
 from ..services.auth import identity, require_role
 
 router = APIRouter()
@@ -40,6 +40,11 @@ class SchemeReq(BaseModel):
     name: str = Field(min_length=1,max_length=80,pattern=r'^\S(?:.*\S)?$')
     params: Params
     note: str | None = Field(default=None,max_length=2000)
+
+    @model_validator(mode='after')
+    def coherent_params(self):
+        scheme_validation.validate_params(self.params.model_dump())
+        return self
 
 class SchemeView(BaseModel):
     id:int
@@ -132,7 +137,7 @@ def create_scheme(req:SchemeReq,request:Request):
 
 @router.post('/v1/schemes/{scheme_id}/activate',response_model=SchemeView,dependencies=[Depends(bearer)])
 def activate(scheme_id:int,request:Request):
-    return _scheme_view(_call(_db(request).activate_scheme,scheme_id,_manager(request)))
+    return _scheme_view(_call(pipeline.activate_scheme,_db(request),scheme_id,_manager(request)))
 
 
 @router.post('/v1/schemes/{scheme_id}/archive',response_model=SchemeView,dependencies=[Depends(bearer)])
@@ -272,6 +277,11 @@ def inspect(request:Request):
 
 @router.get('/v1/tasks')
 def tasks(request:Request):return _db(request).list_tasks()
+
+
+@router.get('/v1/notifications/qc')
+def qc_notifications(request:Request):
+    return _db(request).list_qc_notifications()
 
 
 @router.get('/v1/audit')

@@ -11,7 +11,7 @@ import numpy as np
 from ..core import datapack
 from ..core.config import get_settings
 from ..core.storage import Storage
-from . import metrics,model_client,qc
+from . import metrics,model_client,qc,scheme_validation,qc_notifications
 
 
 def _sha256(payload):
@@ -39,12 +39,36 @@ def active_scheme(storage):
     return next((s for s in storage.list_schemes() if s['status']=='active'),None)
 
 
+def activate_scheme(storage, scheme_id, actor):
+    scheme = storage.get_scheme(scheme_id)
+    if not scheme:raise LookupError('方案不存在')
+    if scheme['status']=='archived':raise ValueError('已归档方案不可激活；请创建新版本')
+    try:
+        result = scheme_validation.regress(json.loads(scheme['params']))
+    except (ValueError, model_client.ModelServiceError) as error:
+        storage.append_audit(actor, 'scheme.regression.failed', f'scheme#{scheme_id}', {'error':str(error)})
+        raise
+    with storage.atomic():
+        current = storage.get_scheme(scheme_id)
+        if current['params'] != scheme['params']:
+            raise ValueError('回归期间方案已变化，请重新验证')
+        storage.append_audit(actor, 'scheme.regression', f'scheme#{scheme_id}', result)
+        return storage.activate_scheme(scheme_id, actor)
+
+
 def _inputs(storage,event_id,scheme_id):
     with storage.atomic():return _read_inputs(storage,event_id,scheme_id)
 
 def _read_inputs(storage,event_id,scheme_id):
     obs=storage.get_observations(event_id)
     if not obs:raise LookupError(f'场次 {event_id} 未入库')
+    try:
+        digest=hashlib.sha256(datapack.event_path(event_id).read_bytes()).hexdigest()
+    except OSError as error:
+        raise ValueError('数据文件不可用，禁止使用旧数据起报；恢复文件并重新入库后重试') from error
+    source=storage.get_ingest_source(event_id)
+    if not source or source['sha256'] != digest:
+        raise ValueError('数据文件已变化，请重新入库并通过质控后起报')
     if storage.get_qc_issues(event_id) or any(json.loads(r['flags']) for r in obs):
         raise ValueError('数据质控未通过：必须先订正并重新入库，禁止静默补零起报')
     scheme=storage.get_scheme(scheme_id) if scheme_id is not None else active_scheme(storage)
@@ -236,6 +260,7 @@ def inspect_data(storage):
         except Exception as e:issues.append({'event_id':ev,'kind':'unavailable','detail':str(e)})
     storage.append_inspection(len(issues),{'fingerprints':fingerprints,'issues':issues,'changed_events':changed})
     if issues:storage.append_audit('system','qc.alert','data-inspection',{'issues':issues})
+    qc_notifications.notify(storage,issues,fingerprints)
     if previous and get_settings()['scheduler'].get('event_trigger',True):
         bad={i['event_id'] for i in issues}
         for ev in changed:

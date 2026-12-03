@@ -378,10 +378,10 @@ async function recompute(id) {
   } catch(e){toast(e.message);}
 }
 async function refreshMonitor() {
-  const [daily,inspections,tasks]=await Promise.all([api('/v1/reports/daily'),api('/v1/inspections'),api('/v1/tasks')]);
+  const [daily,inspections,tasks,notifications]=await Promise.all([api('/v1/reports/daily'),api('/v1/inspections'),api('/v1/tasks'),api('/v1/notifications/qc')]);
   const last=inspections[0];
   $("monitor").textContent=JSON.stringify({date:daily.date,per_event:daily.per_event,
-    latest_inspection:last?{time:last.ts,issues:last.detail.issues}:"等待巡检（默认每60秒）",tasks:tasks.slice(0,5)},null,2);
+    latest_inspection:last?{time:last.ts,issues:last.detail.issues}:"等待巡检（默认每60秒）",qc_notifications:notifications.slice(0,5),tasks:tasks.slice(0,5)},null,2);
 }
 async function inspectData(){try{const r=await api('/v1/inspections',{method:'POST'});toast(`巡检完成：${r.issues.length} 个问题`);refreshAll();}catch(e){toast(e.message);}}
 
