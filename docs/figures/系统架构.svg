@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="459.36pt" height="262.8pt" viewBox="0 0 459.36 262.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T21:18:51.570671</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 262.8 
+L 459.36 262.8 
+L 459.36 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 19.143828 55.56249 
+L 275.351868 55.56249 
+Q 279.80766 55.56249 279.80766 53.01333 
+L 279.80766 16.05051 
+Q 279.80766 13.50135 275.351868 13.50135 
+L 19.143828 13.50135 
+Q 14.688036 13.50135 14.688036 16.05051 
+L 14.688036 53.01333 
+Q 14.688036 55.56249 19.143828 55.56249 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #edf4f7; stroke: #486a7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 19.143828 119.29149 
+L 275.351868 119.29149 
+Q 279.80766 119.29149 279.80766 116.74233 
+L 279.80766 77.23035 
+Q 279.80766 74.68119 275.351868 74.68119 
+L 19.143828 74.68119 
+Q 14.688036 74.68119 14.688036 77.23035 
+L 14.688036 116.74233 
+Q 14.688036 119.29149 19.143828 119.29149 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #edf4f7; stroke: #486a7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 19.143828 185.56965 
+L 275.351868 185.56965 
+Q 279.80766 185.56965 279.80766 183.02049 
+L 279.80766 140.95935 
+Q 279.80766 138.41019 275.351868 138.41019 
+L 19.143828 138.41019 
+Q 14.688036 138.41019 14.688036 140.95935 
+L 14.688036 183.02049 
+Q 14.688036 185.56965 19.143828 185.56965 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #edf4f7; stroke: #486a7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 19.143828 254.39697 
+L 275.351868 254.39697 
+Q 279.80766 254.39697 279.80766 251.84781 
+L 279.80766 207.23751 
+Q 279.80766 204.68835 275.351868 204.68835 
+L 19.143828 204.68835 
+Q 14.688036 204.68835 14.688036 207.23751 
+L 14.688036 251.84781 
+Q 14.688036 254.39697 19.143828 254.39697 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #edf4f7; stroke: #486a7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 145.019952 56.92171 
+Q 145.019952 65.120759 145.019952 72.201773 
+" clip-path="url(#p488fba3c84)" style="fill: none; stroke: #486a7c; stroke-linecap: round"/>
+    <path d="M 147.019952 68.201773 
+L 145.019952 72.201773 
+L 143.019952 68.201773 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #486a7c; stroke: #486a7c; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 145.019952 120.65071 
+Q 145.019952 128.849759 145.019952 135.930773 
+" clip-path="url(#p488fba3c84)" style="fill: none; stroke: #486a7c; stroke-linecap: round"/>
+    <path d="M 147.019952 131.930773 
+L 145.019952 135.930773 
+L 143.019952 131.930773 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #486a7c; stroke: #486a7c; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 145.019952 186.92887 
+Q 145.019952 195.127919 145.019952 202.208933 
+" clip-path="url(#p488fba3c84)" style="fill: none; stroke: #486a7c; stroke-linecap: round"/>
+    <path d="M 147.019952 198.208933 
+L 145.019952 202.208933 
+L 143.019952 198.208933 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #486a7c; stroke: #486a7c; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 331.049268 183.02049 
+L 440.216172 183.02049 
+Q 444.671964 183.02049 444.671964 180.47133 
+L 444.671964 100.17279 
+Q 444.671964 97.62363 440.216172 97.62363 
+L 331.049268 97.62363 
+Q 326.593476 97.62363 326.593476 100.17279 
+L 326.593476 180.47133 
+Q 326.593476 183.02049 331.049268 183.02049 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #edf4f7; stroke: #486a7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 280.539504 158.672776 
+Q 303.200776 149.244033 324.829799 140.244782 
+" clip-path="url(#p488fba3c84)" style="fill: none; stroke: #486a7c; stroke-linecap: round"/>
+    <path d="M 320.368417 139.934832 
+L 324.829799 140.244782 
+L 321.90501 143.627918 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #486a7c; stroke: #486a7c; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 331.049268 251.84781 
+L 440.216172 251.84781 
+Q 444.671964 251.84781 444.671964 249.29865 
+L 444.671964 207.23751 
+Q 444.671964 204.68835 440.216172 204.68835 
+L 331.049268 204.68835 
+Q 326.593476 204.68835 326.593476 207.23751 
+L 326.593476 249.29865 
+Q 326.593476 251.84781 331.049268 251.84781 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #edf4f7; stroke: #486a7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 280.695065 230.81724 
+Q 303.201256 230.81724 324.589414 230.81724 
+" clip-path="url(#p488fba3c84)" style="fill: none; stroke: #486a7c; stroke-linecap: round"/>
+    <path d="M 320.589414 228.81724 
+L 324.589414 230.81724 
+L 320.589414 232.81724 
+z
+" clip-path="url(#p488fba3c84)" style="fill: #486a7c; stroke: #486a7c; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #18364a" x="147.247848" y="38.121764" transform="rotate(-0 147.247848 38.121764)">Web工作台：起报、对比、签发、监控</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #18364a" x="147.247848" y="100.455871" transform="rotate(-0 147.247848 100.455871)">接口层 api：请求契约、身份校验、状态码</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #18364a" x="147.247848" y="165.550076" transform="rotate(-0 147.247848 165.550076)">业务层 services：质控、预报、复盘、通知</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #18364a" x="147.247848" y="233.123129" transform="rotate(-0 147.247848 233.123129)">基础层 core：Storage、数据访问、配置</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #18364a" transform="translate(357.13272 129.99081)">独立模型服务</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #18364a" transform="translate(338.13272 143.699013)">输入校验与新安江计算</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #18364a" transform="translate(375.679986 157.607607)">:8001</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #18364a" x="303.200568" y="127.302598" transform="rotate(-0 303.200568 127.302598)">HTTP</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #18364a" transform="translate(359.083501 223.922768)">SQLite WAL</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #18364a" transform="translate(345.63272 239.14308)">持久化业务与快照</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #18364a" transform="translate(348.906158 36.015396)">业务主服务 :8000</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #18364a" transform="translate(345.63272 50.475552)">内部依赖单向向下</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p488fba3c84">
+   <rect x="6.8904" y="3.942" width="445.5792" height="254.916"/>
+  </clipPath>
+ </defs>
+</svg>
