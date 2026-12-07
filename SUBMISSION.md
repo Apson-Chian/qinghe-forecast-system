@@ -2,6 +2,8 @@
 
 提交包包含系统源码、Git历史、总结报告、技术文档、演示数据和验收结果。
 
+最终交付版本以 `m4-final` 为准。源码、Git历史、持续集成结果和文件校验清单按同一提交归档；Word报告与验收材料随包提供。
+
 1. 按README执行 `docker compose up --build --wait`，访问 `http://127.0.0.1:8000/ui/`。
 2. `docs/SRS.md`说明需求，`docs/openapi.yaml`与`docs/openapi-model.yaml`为双服务接口，`docs/运维手册.md`说明配置、备份和恢复。
 3. `docs/测试报告.md`记录测试方法与结果，`docs/验收对照.md`对应课件要求；验收材料包含JUnit、HTTP结果、页面截图和云端检查。
